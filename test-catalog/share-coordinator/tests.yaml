@@ -1,3 +1,8 @@
+org.apache.kafka.coordinator.share.PersisterStateBatchCombinerStressTest:
+- alternatingStateBatchesAreNotMerged
+- manyContiguousSameStateBatchesCoalesceIntoOne
+- manyShuffledSameStateBatchesCoalesceIntoOne
+- resultIsSortedDisjointCoverage
 org.apache.kafka.coordinator.share.PersisterStateBatchCombinerTest:
 - testStateBatchCombineComplexCases
 - testStateBatchCombineCornerCases
@@ -37,9 +42,12 @@ org.apache.kafka.coordinator.share.ShareCoordinatorServiceTest:
 - testInitializeStateSuccess
 - testInitializeStateValidationError
 - testInitializeStateWhenNotStarted
-- testOnTopicsDeletedDoesNotThrowExp
-- testOnTopicsDeletedEmptyList
+- testOnMetadataUpdateDoesNotScheduleOperationsWhenNoTopicsDeleted
+- testOnMetadataUpdateDoesNotScheduleOperationsWhenTopicsDeltaIsNull
+- testOnMetadataUpdateSchedulesOperationsWhenTopicsDeleted
+- testOnMetadataUpdateSwallowsErrorsWhenTopicsDeleted
 - testPartitionFor
+- testPeriodicJobsDoNotDuplicateAfterDisableEnableWithInFlightJobs
 - testPeriodicJobsDoNotRunWhenShareGroupsDisabled
 - testReadFutureReturnsError
 - testReadStateSuccess
@@ -64,6 +72,7 @@ org.apache.kafka.coordinator.share.ShareCoordinatorServiceTest:
 - testWriteStateValidationsError
 - testWriteStateWhenNotStarted
 org.apache.kafka.coordinator.share.ShareCoordinatorShardTest:
+- testColdSnapshotResetsSnapshotUpdateCount
 - testDeleteNullMetadataImage
 - testDeletePartitionIdNonExistentInMetadataImage
 - testDeleteStateInvalidRequestData
@@ -72,7 +81,12 @@ org.apache.kafka.coordinator.share.ShareCoordinatorShardTest:
 - testDeleteTopicIdNonExistentInMetadataImage
 - testInitializeNullMetadataImage
 - testInitializePartitionIdNonExistentInMetadataImage
+- testInitializeStateHigherEpochResetsState
+- testInitializeStateIdempotent
 - testInitializeStateInvalidRequestData
+- testInitializeStateInvalidStateEpochRequestData
+- testInitializeStateRetryPreservesConsumptionProgress
+- testInitializeStateSameEpochPreservesState
 - testInitializeStateSuccess
 - testInitializeTopicIdNonExistentInMetadataImage
 - testLastRedundantOffset
@@ -85,22 +99,33 @@ org.apache.kafka.coordinator.share.ShareCoordinatorShardTest:
 - testReadStateInvalidRequestData
 - testReadStateLeaderEpochUpdateNoUpdate
 - testReadStateLeaderEpochUpdateSuccess
+- testReadStateNegativeLeaderEpochDisallowed
 - testReadStateSuccess
 - testReadStateSummaryInvalidRequestData
 - testReadStateSummarySuccess
 - testReplayWithShareSnapshot
+- testSnapshotColdPartitionsConsidersUpdatesAfterColdSnapshot
 - testSnapshotColdPartitionsDoesNotPerpetuallySnapshot
 - testSnapshotColdPartitionsNoEligiblePartitions
 - testSnapshotColdPartitionsPartialEligiblePartitions
-- testSnapshotColdPartitionsSnapshotUpdateNotConsidered
+- testSnapshotColdPartitionsSnapshotsPendingUpdate
+- testSnapshotUpdateCountBoundary
 - testSubsequentWriteStateSnapshotEpochUpdatesSuccessfully
 - testWriteFailsOnUninitializedPartition
 - testWriteNullMetadataImage
+- testWriteStateDiscardsDeliveryCompleteCountRegressionIncomingStartOffsetEqual
+- testWriteStateDiscardsDeliveryCompleteCountRegressionIncomingStartOffsetGreater
+- testWriteStateDiscardsDeliveryCompleteCountRegressionIncomingStartOffsetSmaller
+- testWriteStateDiscardsStartOffsetRegression
 - testWriteStateFencedLeaderEpochError
 - testWriteStateFencedStateEpochError
-- testWriteStateInvalidRequestData
+- testWriteStateInvalidLeaderEpochRequestData
+- testWriteStateInvalidPartitionRequestData
+- testWriteStateInvalidStateBatchRequestData
+- testWriteStateInvalidStateEpochRequestData
 - testWriteStateSuccess
 org.apache.kafka.coordinator.share.metrics.ShareCoordinatorMetricsTest:
 - testCoordinatorGlobalSensors
+- testDeactivateMetricsShardCleansUpPruneMetrics
 - testMetricNames
 - testShardGlobalSensors

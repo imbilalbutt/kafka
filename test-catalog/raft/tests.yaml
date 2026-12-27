@@ -100,6 +100,9 @@ org.apache.kafka.raft.FollowerStateTest:
 - testPreVoteIfHasNotFetchedFromLeaderYet
 org.apache.kafka.raft.KafkaNetworkChannelTest:
 - testFetchRequestDowngrade
+- testInboundResponseRequiresSource
+- testLatestRequestVersionsFollowEnableUnstableLastVersion
+- testOutboundRequestRequiresDestination
 - testSendAndDisconnect
 - testSendAndFailAuthentication
 - testSendAndReceiveOutboundRequest
@@ -123,11 +126,16 @@ org.apache.kafka.raft.KafkaRaftClientDriverTest:
 - testUncaughtException
 org.apache.kafka.raft.KafkaRaftClientFetchTest:
 - testDefaultHwmDeferred
+- testFetchMaxBytesAlwaysReturnsAllBatchesForLargeMax
+- testFetchMaxBytesAlwaysReturnsAtLeastOneBatch
+- testFetchMaxBytesBatchesInvariants
+- testFetchMaxBytesWithTwoBatches
 - testHighWatermarkSentInFetchRequest
 - testInvalidMemoryRecords
 - testOutdatedHwmCompletedWhenLeaderKnowsHwm
 - testRandomRecords
 - testReplicationOfHigherPartitionLeaderEpoch
+- testSentFetchUsesQuorumMaxBytesConfiguration
 - testUnchangedHighWatermarkDeferred
 - testUnknownHwmDeferredWhenLeaderDoesNotKnowHwm
 - testUpdatedHighWatermarkCompleted
@@ -208,12 +216,16 @@ org.apache.kafka.raft.KafkaRaftClientReconfigTest:
 - testUpdateVoterInvalidClusterId
 - testUpdateVoterNewEpoch
 - testUpdateVoterOldEpoch
+- testUpdateVoterResetsCheckQuorumTimer
 - testUpdateVoterResponseCausesEpochChange
 - testUpdateVoterToNotLeader
+- testUpdateVoterWithBrokerNotAvailable
 - testUpdateVoterWithKraftVersion0
 - testUpdateVoterWithNoneVoter
 - testUpdateVoterWithNoneVoterId
 - testUpdateVoterWithPendingAddVoter
+- testUpdateVoterWithUnreachableListener
+- testUpdateVoterWithUnsupportedKraftVersion
 - testUpdateVoterWithoutFencedPreviousLeaders
 org.apache.kafka.raft.KafkaRaftClientSnapshotTest:
 - testCreateSnapshotAsFollowerWithInvalidSnapshotId
@@ -236,6 +248,9 @@ org.apache.kafka.raft.KafkaRaftClientSnapshotTest:
 - testFetchSnapshotRequestWithInvalidPosition
 - testFetchSnapshotRequestWithNewerEpoch
 - testFetchSnapshotRequestWithOlderEpoch
+- testFetchSnapshotRequestWithPartialData
+- testFetchSnapshotRequestWithoutPartitions
+- testFetchSnapshotRequestWithoutTopics
 - testFetchSnapshotResponseFromNewerEpochLeader
 - testFetchSnapshotResponseFromNewerEpochNotLeader
 - testFetchSnapshotResponseFromOlderEpoch
@@ -249,6 +264,8 @@ org.apache.kafka.raft.KafkaRaftClientSnapshotTest:
 - testLeaderImmediatelySendsSnapshotId
 - testLeaderListenerNotified
 - testLeaderShouldResignLeadershipIfNotGetFetchSnapshotRequestFromMajorityVoters
+- testListenerReceivesBootstrapSnapshot
+- testListenerReceivesBootstrapSnapshotViaFollowerFetch
 - testListenerRenotified
 - testPartialFetchSnapshotRequestAsLeader
 - testSecondListenerNotified
@@ -319,6 +336,7 @@ org.apache.kafka.raft.KafkaRaftClientTest:
 - testHandleVoteRequestAsObserver
 - testHandleVoteRequestAsProspective
 - testHandleVoteRequestAsProspectiveWithVotedCandidate
+- testInconsistentClusterIdWarningIsThrottled
 - testInitializeAsCandidateAndBecomeLeaderQuorumOfThree
 - testInitializeAsCandidateAndOnlyVoter
 - testInitializeAsCandidateFromStateStore
@@ -350,6 +368,7 @@ org.apache.kafka.raft.KafkaRaftClientTest:
 - testListenerCommitCallbackAfterLeaderWrite
 - testMetrics
 - testNodeDirectoryId
+- testObserverDoesNotBusyPollAfterFetchTimeout
 - testObserverFetchWithNoLocalId
 - testObserverFollowerSendFetchToBestNode
 - testObserverGracefulShutdown
@@ -371,10 +390,12 @@ org.apache.kafka.raft.KafkaRaftClientTest:
 - testStaticVotersIgnoredWithBootstrapSnapshot
 - testUnattachedAsObserverDoesNotBecomeProspectiveAfterElectionTimeout
 - testUnattachedAsVoterCanBecomeFollowerAfterFindingLeader
+- testUnattachedObserverDoesNotBusyPollAfterElectionTimeout
 - testVoteRequestClusterIdValidation
 - testVoteRequestTimeout
 - testVoteResponseIgnoredAfterBecomingFollower
 - testVoterBecomeProspectiveAfterFetchTimeout
+- testVoterSetsWithStaticVoters
 org.apache.kafka.raft.LeaderAndEpochTest:
 - testConstructorThrowsExceptionWhenLeaderIdIsNull
 - testConstructorWithEmptyLeaderId
@@ -428,12 +449,17 @@ org.apache.kafka.raft.MockLogTest:
 - testFailToIncreaseLogStartPastHighWatermark
 - testInvalidLeaderEpoch
 - testInvalidMemoryRecords
+- testLogLimitsReturnsAtLeastOne
+- testLogLimitsReturnsLessThanMaxBytes
 - testMetadataValidation
+- testMockLogReadExtremelyLargeMultiBatch
+- testMockLogReadExtremelyLargeSingleBatch
 - testMonotonicEpochStartOffset
 - testRandomRecords
 - testReadMissingSnapshot
 - testReadOutOfRangeOffset
 - testReadRecords
+- testReadRespectsMaxSizeInBytes
 - testReadUpToHighWatermark
 - testReadUpToLogEnd
 - testTopicId
@@ -591,6 +617,8 @@ org.apache.kafka.raft.RaftUtilTest:
 - testAddVoterResponse
 - testErrorResponse
 - testFetchRequestV17Compatibility
+- testHasValidTopicPartitionFetchSnapshotRequest
+- testHasValidTopicPartitionFetchSnapshotResponse
 - testRemoveVoterResponse
 - testSingletonBeginQuorumEpochRequestForAllVersion
 - testSingletonBeginQuorumEpochResponseForAllVersion
@@ -653,6 +681,13 @@ org.apache.kafka.raft.VoterSetTest:
 - testVoterNodeIsVoterWithDirectoryId
 - testVoterNodeIsVoterWithoutDirectoryId
 - testVoterNodes
+org.apache.kafka.raft.internals.AddVoterHandlerStateTest:
+- testCannotOverrideLastOffset
+- testCompleteFuture
+- testExpectingApiResponseBeforeLastOffset
+- testGetters
+- testSetLastOffsetOnce
+- testTimeUntilExpiration
 org.apache.kafka.raft.internals.BatchAccumulatorTest:
 - testCloseWhenEmpty
 - testCompletedBatchReleaseBuffer
@@ -681,9 +716,30 @@ org.apache.kafka.raft.internals.BatchMemoryPoolTest:
 - testOversizeAllocation
 - testReleaseBufferNotMatchingBatchSize
 org.apache.kafka.raft.internals.BlockingMessageQueueTest:
+- testAddRejectsNullMessage
 - testOfferAndPoll
 - testWakeupFromPoll
+- testWakeupsAreTransparentToIsEmptyAndDrainedOnPoll
+org.apache.kafka.raft.internals.ChangeVoterHandlerStateTest:
+- testAddVoterLifecycle
+- testCanReplaceAddVoterWithAnotherAddVoter
+- testCanReplaceRemoveVoterWithAnotherRemoveVoter
+- testCanReplaceUpdateVoterWithAnotherUpdateVoter
+- testCannotSetAddVoterWhenRemoveVoterPresent
+- testCannotSetAddVoterWhenUpdateVoterPresent
+- testCannotSetRemoveVoterWhenAddVoterPresent
+- testCannotSetRemoveVoterWhenUpdateVoterPresent
+- testCannotSetUpdateVoterWhenAddVoterPresent
+- testCannotSetUpdateVoterWhenRemoveVoterPresent
+- testIsOperationPendingWithAddVoter
+- testIsOperationPendingWithRemoveVoter
+- testMaybeExpirePendingAddVoter
+- testMaybeExpirePendingRemoveVoter
+- testMaybeResetPendingVoterHandlerState
+- testRemoveVoterLifecycle
 org.apache.kafka.raft.internals.KRaftControlRecordStateMachineTest:
+- testBufferSupplierCreatedAndClosedOnLogRead
+- testBufferSupplierCreatedOnSnapshotRead
 - testEmptyPartition
 - testEmptyPartitionWithNoStaticVoters
 - testTrimPrefixTo
@@ -692,6 +748,7 @@ org.apache.kafka.raft.internals.KRaftControlRecordStateMachineTest:
 - testUpdateWithSnapshot
 - testUpdateWithSnapshotAndLogOverride
 - testUpdateWithoutSnapshot
+- testVotersRecordAppendedInTruncatedRangeIsRead
 org.apache.kafka.raft.internals.KafkaRaftLogTest:
 - testAdvanceLogStartOffsetAfterCleaning
 - testCleanupOlderSnapshots
@@ -715,10 +772,13 @@ org.apache.kafka.raft.internals.KafkaRaftLogTest:
 - testHighWatermarkOffsetMetadata
 - testInvalidLeaderEpoch
 - testInvalidMemoryRecords
+- testLogLimitsReturnsAtLeastOne
+- testLogLimitsReturnsLessThanMaxBytes
 - testMaxBatchSize
 - testRandomRecords
 - testReadMissingSnapshot
 - testReadMissingSnapshotFile
+- testReadRespectsMaxSizeInBytes
 - testSegmentMsConfigIsSetInMetadataLog
 - testSegmentsLessThanLatestSnapshot
 - testSnapshotDeletionWithInvalidSnapshotState
@@ -754,6 +814,11 @@ org.apache.kafka.raft.internals.RecordsBatchReaderTest:
 - testLeaderChangeControlBatch
 - testReadFromFileRecords
 - testReadFromMemoryRecords
+org.apache.kafka.raft.internals.RecordsDecodingStrategyTest:
+- testControlOnly
+- testDataAndControl
+- testDataOnly
+- testNone
 org.apache.kafka.raft.internals.RecordsIteratorTest:
 - testControlRecordIterationWithKraftVersion0
 - testControlRecordIterationWithKraftVersion1
@@ -761,13 +826,23 @@ org.apache.kafka.raft.internals.RecordsIteratorTest:
 - testCrcValidation
 - testEmptyRecords
 - testFileRecords
+- testFileRecordsSliceEndingInPartialBatchAfterGrowingBuffer
+- testFileRecordsSliceLargerThanBatchSize
 - testMemoryRecords
+- testRecordsEndingInPartialBatch
 - testWithAllSupportedControlRecords
+org.apache.kafka.raft.internals.RemoveVoterHandlerStateTest:
+- testCompleteFuture
+- testLastOffset
+- testTimeUntilExpiration
 org.apache.kafka.raft.internals.ThresholdPurgatoryTest:
 - testCompleteAll
 - testCompleteAllExceptionally
 - testExpiration
-- testExternalCompletion
+- testExpirationReducesWaitingCount
+- testMaybeCompleteWithHigherValue
+- testMultipleAwaitersWithSameThreshold
+- testNumWaitingWithMixedCompletions
 - testThresholdCompletion
 org.apache.kafka.raft.internals.TreeMapLogHistoryTest:
 - testAddAt
@@ -775,6 +850,13 @@ org.apache.kafka.raft.internals.TreeMapLogHistoryTest:
 - testEmpty
 - testTrimPrefixTo
 - testTruncateTo
+org.apache.kafka.raft.internals.UpdateVoterHandlerStateTest:
+- testCannotOverrideLastOffset
+- testCompleteFuture
+- testExpectingApiResponseBeforeLastOffset
+- testGetters
+- testSetLastOffsetOnce
+- testTimeUntilExpiration
 org.apache.kafka.raft.internals.VoterSetHistoryTest:
 - TestNoStaticVoterSet
 - testAddAt

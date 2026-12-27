@@ -1,6 +1,8 @@
 org.apache.kafka.controller.AclControlManagerTest:
 - testAddAndDelete
+- testBuilderRequiresPositiveMaxRecordsPerBatch
 - testCreateAclDeleteAcl
+- testCreateAclWithCidrHosts
 - testCreateDedupe
 - testDeleteDedupe
 - testDeleteExceedsMaxRecords
@@ -8,6 +10,9 @@ org.apache.kafka.controller.AclControlManagerTest:
 - testValidateAclWithBadPrincipal
 - testValidateAclWithEmptyPrincipal
 - testValidateFilter
+- testValidateHostPatternCidrNotSupported
+- testValidateHostPatternInvalid
+- testValidateHostPatternValid
 - testValidateNewAcl
 org.apache.kafka.controller.ActivationRecordsGeneratorTest:
 - testActivationMessageForEmptyLog
@@ -42,6 +47,7 @@ org.apache.kafka.controller.BrokersToIsrsTest:
 - testNoLeader
 org.apache.kafka.controller.ClientQuotaControlManagerTest:
 - testAlterAndRemove
+- testBuilderRequiresPositiveMaxRecordsPerBatch
 - testConfigKeysForEmptyEntity
 - testConfigKeysForEntityTypeWithClientId
 - testConfigKeysForEntityTypeWithIp
@@ -58,6 +64,10 @@ org.apache.kafka.controller.ClientQuotaControlManagerTest:
 - testIsValidIpEntityWithUnresolvableHostname
 - testValidateQuotaKeyValueForConsumerByteRateTooLarge
 - testValidateQuotaKeyValueForFractionalConsumerByteRate
+- testValidateQuotaKeyValueForInfiniteConsumerByteRate
+- testValidateQuotaKeyValueForInfiniteRequestPercentage
+- testValidateQuotaKeyValueForNaNConsumerByteRate
+- testValidateQuotaKeyValueForNaNRequestPercentage
 - testValidateQuotaKeyValueForNegativeQuota
 - testValidateQuotaKeyValueForUnknownQuota
 - testValidateQuotaKeyValueForValidConsumerByteRate
@@ -85,17 +95,30 @@ org.apache.kafka.controller.ClusterControlManagerTest:
 - testReplayBrokerRegistrationChangeRecord
 - testReplayRegisterBrokerRecord
 - testUnregister
+- testUnregisterController
+- testUnregisterControllerWithUnsupportedMetadataVersion
+- testUnregisterUnknownController
 org.apache.kafka.controller.ConfigurationControlManagerTest:
+- ASCII
+- Hangul
+- emoji
+- testAppendChecksFinalUtf8Size
+- testBuilderRequiresPositiveMaxRecordsPerBatch
+- testCordonedLogDirsFeature
 - testElrUpgrade
 - testIncrementalAlterConfig
 - testIncrementalAlterConfigs
 - testIncrementalAlterConfigsWithPolicy
 - testIncrementalAlterConfigsWithoutExistence
 - testIncrementalAlterMultipleConfigValues
+- testIsCordonedLogDirsDisabled
+- testIsCordonedLogDirsInvalid
 - testLegacyAlterConfigs
 - testMaybeGenerateElrSafetyRecords
 - testRejectMinIsrChangeWhenElrEnabled
 - testReplay
+- testReplayFiltersInvalidConfigs
+- testValidateAlterConfigWithInvalidExistingConfigs
 org.apache.kafka.controller.EventPerformanceMonitorTest:
 - testDefaultPeriodNs
 - testDoNotLogFastEvent
@@ -111,6 +134,7 @@ org.apache.kafka.controller.EventPerformanceMonitorTest:
 - testSlowestEventWithThreeEvents
 org.apache.kafka.controller.FeatureControlManagerTest:
 - testApplyMetadataVersionChangeRecord
+- testBuilderRequiresPositiveMaxRecordsPerBatch
 - testCanUpgradeToHigherVersion
 - testCanUseSafeDowngradeIfMetadataDidNotChange
 - testCannotDowngradeBeforeMinimumKraftVersion
@@ -153,6 +177,7 @@ org.apache.kafka.controller.PartitionChangeBuilderTest:
 - testChangeInLeadershipDoesNotChangeRecoveryState
 - testChangeRecordIsNoOp
 - testElectLeader
+- testEligibleLeaderReplicas_EffectiveMinIsrUsesReplicasAfterReassignment
 - testEligibleLeaderReplicas_ElectLastKnownLeader
 - testEligibleLeaderReplicas_ElectLastKnownLeaderShouldFail
 - testEligibleLeaderReplicas_ElrCanBeElected
@@ -163,12 +188,14 @@ org.apache.kafka.controller.PartitionChangeBuilderTest:
 - testEligibleLeaderReplicas_NotEligibleLastKnownLeader
 - testEligibleLeaderReplicas_RemoveUncleanShutdownReplicasFromElr
 - testEligibleLeaderReplicas_lastKnownElrShouldBePopulatedWhenNoLeader
+- testHighTargetLeaderEpochWithLeaderChange
 - testIsrChangeAndLeaderChange
 - testIsrChangeDoesntBumpLeaderEpoch
 - testIsrEnlargementCompletesReassignment
 - testKeepsDirectoriesAfterReassignment
 - testLeaderEpochBumpOnIsrShrink
 - testLeaderEpochBumpOnNewReplicaSetDisjoint
+- testLowTargetLeaderEpochDoesNotPreventLeaderChangeBump
 - testNoChange
 - testNoLeaderEpochBumpIfNothingChanged
 - testNoLeaderEpochBumpOnEmptyTargetIsr
@@ -178,17 +205,26 @@ org.apache.kafka.controller.PartitionChangeBuilderTest:
 - testRemovingReplicaReassignment
 - testRevertReassignment
 - testStoppedLeaderIsDemotedAfterReassignmentCompletesEvenIfNoNewEligibleLeaders
+- testTargetLeaderEpochBumpsLeaderEpoch
+- testTargetLeaderEpochNeverDecreasesLeaderEpoch
+- testTargetLeaderEpochRequiresClusterMirroring
 - testUncleanLeaderElection
 - testUncleanSetsLeaderRecoveringState
 - testUpdateDirectories
 org.apache.kafka.controller.PartitionReassignmentReplicasTest:
 - testAdditions
 - testAdditionsAndRemovals
-- testDoesCompleteReassignmentAllNewReplicas
-- testDoesCompleteReassignmentSomeNewReplicas
+- testCanCompleteReassignmentAllNewReplicas
+- testCanCompleteReassignmentIfIsrDoesNotHaveAnExistingTargetReplica
+- testCanCompleteReassignmentIfIsrDoesNotHaveBothExistingTargetReplica
+- testCanCompleteReassignmentSomeNewReplicas
+- testCanCompleteReassignmentWhenReplicationFactorIncreasesAndMissingAnExistingTargetReplicaFromIsr
 - testDoesNotCompleteReassignment
-- testDoesNotCompleteReassignmentIfIsrDoesNotHaveAllTargetReplicas
+- testDoesNotCompleteReassignmentIfIsrDoesNotHaveAnAddingTargetReplica
 - testDoesNotCompleteReassignmentIfNoneOngoing
+- testDoesNotCompleteReassignmentWhenReplicationFactorDecreasesAndMissingAnAddingReplicasFromISR
+- testDoesNotCompleteReassignmentWhenReplicationFactorDecreasesAndMissingAnExistingTargetReplicaFromIsr
+- testDoesNotCompleteReassignmentWhenReplicationFactorIncreasesAndMissingAnAddingReplicaFromIsr
 - testIsReassignmentInProgress
 - testNoneAddedOrRemoved
 - testOriginalReplicas
@@ -241,6 +277,7 @@ org.apache.kafka.controller.QuorumControllerTest:
 - testFatalMetadataReplayErrorOnActive
 - testFenceMultipleBrokers
 - testInsertBootstrapRecordsToEmptyLog
+- testIsNodeIdRegisteredWithDynamicQuorum
 - testMinIsrUpdateWithElr
 - testNoOpRecordWriteAfterTimeout
 - testRegisterBrokerKRaftVersions
@@ -249,13 +286,18 @@ org.apache.kafka.controller.QuorumControllerTest:
 - testUncleanShutdownBrokerElrEnabled
 - testUncleanShutdownElrDisabled
 - testUnregisterBroker
+- testUnregisterControllerInVoterSet
 org.apache.kafka.controller.QuorumFeaturesTest:
 - ensureDefaultSupportedFeaturesRangeMaxNotZero
 - testDefaultFeatureMap
 - testDefaultFeatureMapWithUnstable
-- testIsControllerId
+- testIsVoterId
 - testLocalSupportedFeature
+- testMirrorVersionRequiresUnstableFeatures
 - testReasonNotSupported
+- testVoterIdsAreSuppliedOnEveryCall
+org.apache.kafka.controller.RaftClientVotersSupplierTest:
+- testVoterSupplier
 org.apache.kafka.controller.ReplicationControlManagerTest:
 - testAlterPartitionDisallowReplicationFactorChange
 - testAlterPartitionHandleUnknownTopicIdOrName
@@ -263,12 +305,17 @@ org.apache.kafka.controller.ReplicationControlManagerTest:
 - testAlterPartitionShouldRejectFencedBrokers
 - testAlterPartitionShouldRejectShuttingDownBrokers
 - testBalancePartitionLeaders
+- testBuilderRequiresPositiveMaxRecordsPerBatch
 - testCancelReassignPartitions
 - testCreatePartitions
+- testCreatePartitionsFailsIfLogDirNameIsTooLong
 - testCreatePartitionsFailsWhenAllBrokersAreFencedOrInControlledShutdown
 - testCreatePartitionsFailsWithManualAssignmentWithAllFenced
 - testCreatePartitionsISRInvariants
+- testCreatePartitionsUsesReplicationFactorOfPartitionZero
 - testCreatePartitionsWithMutationQuotaExceeded
+- testCreatePartitionsWithOverSizedBatch
+- testCreateTopicFailsIfLogDirNameIsTooLong
 - testCreateTopicWithCollisionChars
 - testCreateTopics
 - testCreateTopicsISRInvariants
@@ -286,7 +333,7 @@ org.apache.kafka.controller.ReplicationControlManagerTest:
 - testEligibleLeaderReplicas_BrokerFence
 - testEligibleLeaderReplicas_CleanElection
 - testEligibleLeaderReplicas_DeleteTopic
-- testEligibleLeaderReplicas_EffectiveMinIsr
+- testEligibleLeaderReplicas_EffectiveMinIsrUsesTargetPartitionReplicas
 - testEligibleLeaderReplicas_ShrinkAndExpandIsr
 - testEligibleLeaderReplicas_ShrinkToEmptyIsr
 - testEligibleLeaderReplicas_UncleanShutdown
@@ -297,6 +344,7 @@ org.apache.kafka.controller.ReplicationControlManagerTest:
 - testFenceMultipleBrokers
 - testHandleAssignReplicasToDirs
 - testHandleAssignReplicasToDirsFailsOnOlderMv
+- testHandleDirectoriesCordoned
 - testHandleDirectoriesOffline
 - testInvalidAlterPartitionRequests
 - testInvalidCreateTopicsWithValidateOnlyFlag
@@ -311,8 +359,10 @@ org.apache.kafka.controller.ReplicationControlManagerTest:
 - testRemoveLeaderships
 - testShrinkAndExpandIsr
 - testTopicNameCollision
+- testTotalNumberOfPartitionsValidationDoesNotOverflow
 - testValidateBadManualPartitionAssignments
 - testValidateGoodManualPartitionAssignments
+- testValidateLogDirNameLength
 - testValidateNewTopicNames
 org.apache.kafka.controller.ResultOrErrorTest:
 - testEquals
@@ -403,10 +453,22 @@ org.apache.kafka.image.AclsImageTest:
 - testImage1RoundTrip
 - testImage2RoundTrip
 org.apache.kafka.image.ClientQuotasImageTest:
+- client
+- ip
 - testApplyDelta1
+- testDescribeNonStrictEmptyRequest
+- testDescribeWithDefaultMatchNonNullMatch
+- testDescribeWithDuplicateEntityType
+- testDescribeWithEmptyEntityType
+- testDescribeWithExactMatchNullMatch
+- testDescribeWithNonStrictTypeMatch
+- testDescribeWithSpecifiedMatchNonNullMatch
+- testDescribeWithStrictMode
+- testDescribeWithUnknownMatchType
 - testEmptyImageRoundTrip
 - testImage1RoundTrip
 - testImage2RoundTrip
+- user
 org.apache.kafka.image.ClusterImageTest:
 - testApplyDelta1
 - testApplyDelta2
@@ -419,6 +481,8 @@ org.apache.kafka.image.ClusterImageTest:
 - testImage3RoundTrip
 org.apache.kafka.image.ConfigurationsImageTest:
 - testApplyDelta1
+- testConfigurationDeltaFiltering
+- testConfigurationDeltaWithoutFiltering
 - testEmptyImageRoundTrip
 - testImage1RoundTrip
 - testImage2RoundTrip
@@ -443,12 +507,14 @@ org.apache.kafka.image.FeaturesImageTest:
 - testImage3RoundTrip
 org.apache.kafka.image.ImageDowngradeTest:
 - testDirectoryAssignmentState
+- testMirrorTopicState
 - testPreZkMigrationSupportVersion
 org.apache.kafka.image.MetadataImageTest:
 - testApplyDelta1
 - testEmptyImageRoundTrip
 - testImage1RoundTrip
 - testImage2RoundTrip
+- testMirrorTopicRoundTrip
 org.apache.kafka.image.MetadataVersionChangeTest:
 - testConstructorThrowsExceptionWhenBothVersionsAreNull
 - testConstructorThrowsExceptionWhenNewVersionIsNull
@@ -461,6 +527,11 @@ org.apache.kafka.image.ProducerIdsImageTest:
 - testEmptyImageRoundTrip
 - testImage1RoundTrip
 - testImage2RoundTrip
+org.apache.kafka.image.ScramDeltaTest:
+- testAbsentRemovesBeforeUpsertPreservesUsers
+- testAbsentRemovesOnlyLeaveImageEmpty
+- testApplyWithNoChangesReturnsBaseImage
+- testRemoveLastExistingUserClearsImage
 org.apache.kafka.image.ScramImageTest:
 - testApplyDelta1
 - testEmptyImageRoundTrip
@@ -468,6 +539,12 @@ org.apache.kafka.image.ScramImageTest:
 - testImage1RoundTrip
 - testImage1withInvalidIBP
 - testImage2RoundTrip
+org.apache.kafka.image.TopicImageTest:
+- testBoundMirrorValidation
+- testDefaultLossHandlerAllowsTopicWithoutMirrorBeforeMirrorSupport
+- testDefaultLossHandlerThrowsForMirroredTopicBeforeMirrorSupport
+- testWriteMirroredTopic
+- testWriteTopicWithoutMirrorHasNoLoss
 org.apache.kafka.image.TopicsImageTest:
 - testApplyDelta1
 - testBasicLocalChanges
@@ -481,8 +558,23 @@ org.apache.kafka.image.TopicsImageTest:
 - testImage1RoundTrip
 - testImage2RoundTrip
 - testLocalReassignmentChanges
+- testMirrorTopicDesiredStateCannotBeFailed
+- testMirrorTopicDesiredStateChange
+- testMirrorTopicDisassociation
+- testMirrorTopicDisassociationWithInvalidDesiredState
+- testMirrorTopicStateChangeAfterCreatedTopicDeleted
+- testMirrorTopicStateChangeAfterRecreatingMirroredTopic
+- testMirrorTopicStateChangeAfterTopicRecreated
+- testMirrorTopicStateChangeLastRecordWins
+- testMirrorTopicStateChangeOnDeletedTopic
+- testMirrorTopicStateChangeOnExistingTopic
+- testMirrorTopicStateChangeOnNewTopic
+- testMirrorTopicStateChangeOnNonExistingTopic
+- testMirrorTopicStateChangeThenTopicDeleted
+- testMirrorTopicStateChangeWithUnchangedStateReported
 - testPartitionReplicas
 - testPartitionReplicasWithEmptyImage
+- testSnapshotClearsMirrorTopicAssociation
 - testTopicDeltaElectionStatsWithEmptyImage
 - testTopicDeltaElectionStatsWithNonEmptyImage
 - testTopicIdToNameView
@@ -499,6 +591,7 @@ org.apache.kafka.image.loader.MetadataBatchLoaderTest:
 - testUnexpectedAbortTransaction
 - testUnexpectedBeginTransaction
 - testUnexpectedEndTransaction
+- testUnsupportedConfigFilteredInBatch
 org.apache.kafka.image.loader.MetadataLoaderTest:
 - testCatchingUpState
 - testCreateAndClose
@@ -514,6 +607,8 @@ org.apache.kafka.image.loader.MetadataLoaderTest:
 - testReloadSnapshot
 - testRemovePublisher
 - testSnapshotDuringTransaction
+- testUnsupportedConfigFilteredInCommit
+- testUnsupportedConfigFilteredInSnapshot
 org.apache.kafka.image.loader.metrics.MetadataLoaderMetricsTest:
 - testAvgIdleRatio
 - testFinalizedFeatureLevelMetrics
@@ -566,10 +661,12 @@ org.apache.kafka.image.node.ScramCredentialDataNodeTest:
 - testPrintRedacted
 - testPrintUnredacted
 org.apache.kafka.image.node.TopicImageNodeTest:
+- testChildMirror
 - testChildNames
 - testChildPartitionId
 - testChildPartitionIdNull
 - testIdChild
+- testMirrorChildNames
 - testNameChild
 - testUnknownChild
 org.apache.kafka.image.node.printer.MetadataNodeRedactionCriteriaTest:
@@ -641,10 +738,14 @@ org.apache.kafka.metadata.BrokerRegistrationInControlledShutdownChangeTest:
 - testValueRoundTrip
 - testValues
 org.apache.kafka.metadata.BrokerRegistrationTest:
+- testCordonedDirChanged
+- testCordonedDirectories
+- testCordonedLogDirsRoundTrip
 - testDirectoriesAreSorted
 - testEquals
 - testFromRecordAndToRecord
 - testHasOnlineDir
+- testHasUncordonedDirs
 - testToNode
 - testToString
 - testValues
@@ -666,6 +767,7 @@ org.apache.kafka.metadata.DelegationTokenDataTest:
 - testToString
 - testValues
 org.apache.kafka.metadata.KafkaConfigSchemaTest:
+- testEveryConfigSourceHasWireRepresentation
 - testGetConfigValueDefault
 - testIsSensitive
 - testIsSplittable
@@ -707,6 +809,25 @@ org.apache.kafka.metadata.ListenerInfoTest:
 - testToControllerRegistrationRequestFailsOnNullHost
 - testToControllerRegistrationRequestFailsOnZeroPort
 - testToString
+org.apache.kafka.metadata.MetadataCacheTest:
+- getAliveBrokersShouldNotBeMutatedByUpdateCache
+- getTopicMetadata
+- getTopicMetadataIsrNotAvailable
+- getTopicMetadataNonExistingTopics
+- getTopicMetadataPartitionLeaderNotAvailable
+- getTopicMetadataPartitionListenerNotAvailableOnLeader
+- getTopicMetadataReplicaNotAvailable
+- getTopicMetadataWithNonSupportedSecurityProtocol
+- testDescribeTopicResponse
+- testGetLeaderAndIsr
+- testGetLiveBrokerEpoch
+- testGetOfflineReplicasConsidersDirAssignment
+- testGetPartitionLeaderEndpointForKnownPartitionWithoutEndpoint
+- testGetPartitionReplicaEndpoints
+- testIsBrokerFenced
+- testIsBrokerInControlledShutdown
+- testMaybeMetadataVersion
+- testToClusterIncludesFencedReplicasAsOffline
 org.apache.kafka.metadata.MetadataRecordSerdeTest:
 - testDeserializeWithUnhandledFrameVersion
 - testParsingMalformedFrameVersionVarint
@@ -735,10 +856,15 @@ org.apache.kafka.metadata.PartitionRegistrationTest:
 - testBuilderThrowsIllegalStateExceptionWhenMissingLeaderRecoveryState
 - testBuilderThrowsIllegalStateExceptionWhenMissingPartitionEpoch
 - testBuilderThrowsIllegalStateExceptionWhenMissingReplicas
+- testConsistentEqualsAndHashCode
 - testDirectories
 - testElectionWasUnclean
+- testMergeDerivesLeaderEpochWhenRecordDoesNotSetIt
+- testMergeLeaderEpochChangeWithoutLeaderChange
 - testMergePartitionChangeRecordWithReassignmentData
+- testMergeUsesLeaderEpochFromRecord
 - testMigratingRecordDirectories
+- testPartitionChangeRecordLeaderEpochVersioning
 - testPartitionControlInfoMergeAndDiff
 - testPartitionRegistrationToRecord
 - testPartitionRegistrationToRecord_ElrShouldBeNullIfEmpty
@@ -776,19 +902,32 @@ org.apache.kafka.metadata.authorizer.StandardAclRecordIteratorTest:
 - testIteration
 - testNoSuchElementException
 org.apache.kafka.metadata.authorizer.StandardAclTest:
+- testCanonicalHostIsDerivedFromHost
 - testCompareTo
 - testEquals
 - testToBindingRoundTrips
 org.apache.kafka.metadata.authorizer.StandardAclWithIdTest:
 - testEquals
 - testToRecordRoundTrips
+org.apache.kafka.metadata.authorizer.StandardAuthorizerPropertyTest:
+- matchingLiteralAllowWithNoMatchingDenyRules
+- matchingLiteralDenyOverridesAllAllowRules
+- matchingPrefixAllowWithNoMatchingDenyRules
+- matchingPrefixDenyOverridesAllAllowRules
 org.apache.kafka.metadata.authorizer.StandardAuthorizerTest:
+- testAclHostMatchesAnySpellingOfClientAddress
+- testAclWithCidrHost
+- testAclWithIpv6CidrHost
+- testAclsTotalCountMetric
 - testAllowAuditLogging
 - testAllowEveryoneIfNoAclFoundConfigDisabled
 - testAllowEveryoneIfNoAclFoundConfigEnabled
 - testAuthorizationPriorToCompleteInitialLoad
+- testAuthorizationRateMetrics
 - testAuthorizationWithManyAcls
+- testAuthorizeByResourceTypeWithCidrHost
 - testAuthorizerMetrics
+- testClusterMirrorAcl
 - testCompleteInitialLoad
 - testCompleteInitialLoadWithException
 - testConfigure
@@ -800,24 +939,34 @@ org.apache.kafka.metadata.authorizer.StandardAuthorizerTest:
 - testGetDefaultResult
 - testHostAddressAclValidation
 - testListAcls
+- testOverlappingCidrAllowNarrowDenyWide
+- testOverlappingCidrDenyNarrowAllowWide
+- testOverlappingCidrSamePermissionBothAllow
+- testOverlappingCidrWithWildcardAllow
 - testPrefixAcls
+- testResourceNamesSortingBeforeWildcard
 - testSimpleAuthorizations
 - testStartWithEarlyStartListeners
 - testTopicAclWithOperationAll
-org.apache.kafka.metadata.bootstrap.BootstrapDirectoryTest:
-- testMissingDirectory
-- testReadFromConfigurationFile
-- testReadFromEmptyConfiguration
+- testWildcardAllowAppliesToResourceNamesStartingWithAsterisk
+- testWildcardDenyAppliesToResourceNamesStartingWithAsterisk
+- testWildcardDenyWithAllowEveryoneIfNoAclFound
 org.apache.kafka.metadata.bootstrap.BootstrapMetadataTest:
 - testCopyWithModifiedFeatureRecord
 - testCopyWithNewFeatureRecord
 - testFeatureLevelForFeature
 - testFeatureLevelForFeatureThatIsNotSet
 - testFeatureLevelForMetadataVersion
+- testFromCheckpointFileNotFound
+- testFromDirectoryWithLegacyBootstrapCheckpoint
 - testFromRecordsList
 - testFromRecordsListWithOldMetadataVersion
 - testFromRecordsListWithoutMetadataVersion
 - testFromVersion
+- testFromVersions
+- testFromVersionsExcludesZeroLevelFeatures
+- testMissingDirectory
+- testReadFromEmptyDirectory
 org.apache.kafka.metadata.placement.PartitionAssignmentTest:
 - testConsistentEqualsAndHashCode
 - testPartitionAssignmentReplicas
@@ -841,72 +990,15 @@ org.apache.kafka.metadata.placement.TopicAssignmentTest:
 - testConsistentEqualsAndHashCode
 - testToString
 - testTopicAssignmentReplicas
-org.apache.kafka.metadata.properties.MetaPropertiesEnsembleTest:
-- testClusterIdForEmpty
-- testClusterIdForFoo
-- testCopierGenerateValidDirectoryId
-- testCopierVerificationFailsOnEmptyAndErrorOverlap
-- testCopierVerificationFailsOnEmptyAndLogDirsOverlap
-- testCopierVerificationFailsOnErrorAndLogDirsOverlap
-- testCopierWithoutModifications
-- testCopierWriteChanged
-- testCopierWriteLogDirChanges
-- testCopyFooItemByItem
-- testEmptyLogDirsForEmpty
-- testEmptyLogDirsForFoo
-- testErrorLogDirsForEmpty
-- testErrorLogDirsForFoo
-- testLogDirPropsForEmpty
-- testLogDirPropsForFoo
-- testMetaPropertiesEnsembleLoad
-- testMetaPropertiesEnsembleLoadEmpty
-- testMetaPropertiesEnsembleLoadError
-- testMetadataLogDirForEmpty
-- testMetadataLogDirForFoo
-- testNodeIdForEmpty
-- testNodeIdForFoo
-- testNonFailedDirectoryPropsForEmpty
-- testNonFailedDirectoryPropsForFoo
-- testSuccessfulVerification
-- testSuccessfulVerificationWithClusterId
-- testSuccessfulVerificationWithClusterIdAndNodeId
-- testVerificationFailureOnLackOfMetadataLogDir
-- testVerificationFailureOnMetadataLogDirWithError
-- testVerificationFailureOnRequireAtLeastOneValid
-- testVerificationFailureOnRequireV0
-org.apache.kafka.metadata.properties.MetaPropertiesTest:
-- testClusterIdRequiredInV1
-- testNodeIdRequiredInV1
-- testV0SerializationWithAll
-- testV0SerializationWithJustClusterId
-- testV0SerializationWithJustClusterIdAndNodeId
-- testV0SerializationWithJustNodeId
-- testV0SerializationWithNothing
-- testV1SerializationWithDirectoryId
-- testV1SerializationWithNonUuidClusterId
-- testV1SerializationWithoutDirectoryId
-org.apache.kafka.metadata.properties.MetaPropertiesVersionTest:
-- testAlwaysHasClusterId
-- testAlwaysHasNodeId
-- testFromInvalidNumber
-- testFromInvalidString
-- testHasBrokerId
-- testV0FromNumber
-- testV0FromNumberString
-- testV0ToNumber
-- testV0ToNumberString
-- testV1FromNumber
-- testV1FromNumberString
-- testV1ToNumber
-- testV1ToNumberString
-org.apache.kafka.metadata.properties.PropertiesUtilsTest:
-- loadMissingRequiredIntProp
-- loadNonIntegerRequiredIntProp
-- loadRequiredIntProp
-- testReadPropertiesFile
-- testWritePropertiesFile
+org.apache.kafka.metadata.publisher.DynamicClientQuotaPublisherTest:
+- testInvalidIpAddressIsReportedToFaultHandler
+- testIpAddressIsNotResolvedWithoutConnectionRateChanges
+- testIpQuotaUpdateAndRemoval
+- testNoClientQuotaChanges
+- testUserClientQuotaUpdateAndRemoval
 org.apache.kafka.metadata.storage.FormatterTest:
 - testDirectories
+- testExplicitMirrorVersionAtSupportedMetadataVersion
 - testFeatureFlag
 - testFormatElrEnabledWithMetadataVersions
 - testFormatWithInitialVoters
@@ -925,9 +1017,14 @@ org.apache.kafka.metadata.storage.FormatterTest:
 - testFormattingCreatesLogDirId
 - testIgnoreFormatted
 - testInvalidFeatureFlag
+- testMirrorVersionDisabledByDefault
+- testMirrorVersionRequiresNewMetadataVersion
+- testMirrorVersionRequiresUnstableOptIn
 - testOneDirectoryFormattedAndOthersNotFormatted
 - testOneDirectoryFormattedAndOthersNotFormattedWithIgnoreFormatted
+- testSkipsBootstrapSnapshotWhenDisabled
 - testStandaloneWithIgnoreFormatted
+- testWritesBootstrapSnapshotOnlyToMetadataDirectory
 org.apache.kafka.metadata.storage.ScramParserTest:
 - testConfiguredIterations
 - testConfiguredSalt
